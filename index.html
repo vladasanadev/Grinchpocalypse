@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>GRINCH.exe: The Grinchpocalypse</title>
+<meta name="claude:search" content="A fast, chaotic 3D horde shooter with realistic winter-night graphics. You play the last surviving elf, mowing down hundreds of swarming green Grinches with candy cane machine guns and explosive presents across three levels and a giant mutant boss. A snowy brick town at blue hour with lit windows, iron street lamps, string lights, falling snow, fog, soft shadows and wet reflective roads, then Santa's toxic cloning lab and a burning town. A horde survival game in the spirit of DOOM and Vampire Survivors, at Christmas.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Creepster&family=Rubik+Glitch&family=VT323&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--red:#ff2340;--blood:#b0001a;--tox:#8cff2e;--ink:#eaf4ff;--dim:#9fb0c4;--bg:#040306}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font:20px/1.2 'VT323',ui-monospace,Menlo,Consolas,monospace;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+#game{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:none;touch-action:none;background:#000}
+.hide{display:none!important}
+button{font:inherit;font-size:26px;line-height:1;min-height:48px;padding:10px 26px;color:#fff;background:var(--blood);border:2px solid #ff5168;box-shadow:4px 4px 0 #000,0 0 22px rgba(255,30,60,.45);cursor:pointer;text-shadow:2px 2px 0 #000}
+button:hover{background:#e0102c}
+button:focus-visible{outline:3px solid var(--tox);outline-offset:3px}
+button.alt{background:#0d260d;border-color:var(--tox);box-shadow:4px 4px 0 #000,0 0 18px rgba(120,255,40,.3)}
+button.alt:hover{background:#174717}
+button[disabled]{opacity:.35;cursor:default}
+
+/* HUD */
+#hud{position:fixed;inset:0;pointer-events:none;z-index:5}
+.bar{position:relative;height:20px;background:#16070b;border:2px solid #000;box-shadow:0 0 0 2px #5a1020,inset 0 0 8px #000;overflow:hidden}
+.bar>i{position:absolute;inset:0;transform-origin:0 50%;background:linear-gradient(#ff6270,#c2001a 60%,#7a0010)}
+.bar>span{position:absolute;inset:0;text-align:center;font-size:19px;line-height:17px;text-shadow:1px 1px 0 #000,-1px -1px 0 #000}
+.lbl{font-size:17px;color:#ffb3bd;text-shadow:2px 2px 0 #000}
+#hpbox{position:absolute;left:16px;top:max(12px,env(safe-area-inset-top));width:min(300px,40vw)}
+#hpbox.low .bar{animation:lowhp .5s steps(2) infinite}
+@keyframes lowhp{50%{box-shadow:0 0 0 2px #ff2340,0 0 18px #ff2340}}
+#dash{margin-top:6px;height:6px;width:60%;background:#111;border:1px solid #000;overflow:hidden}
+#dash>i{display:block;height:100%;background:#9fe8ff;transform-origin:0 50%}
+#perkline{margin-top:6px;font-size:16px;color:var(--dim);text-shadow:1px 1px 0 #000;line-height:1.05}
+#objbox{position:absolute;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);width:min(440px,40vw);text-align:center;text-shadow:2px 2px 0 #000}
+#lvlname{font-size:18px;color:var(--dim)}
+#objtxt{font-size:22px;color:#fff;margin:2px 0 4px}
+#objbox .bar{height:10px}
+#objbox .bar>i{background:linear-gradient(#b6ff6a,#3fbf00)}
+#killbox{position:absolute;right:16px;top:max(6px,env(safe-area-inset-top));text-align:right}
+#kills{font-family:'Creepster','Impact',cursive;font-size:clamp(40px,6vw,66px);line-height:1;color:var(--tox);text-shadow:0 0 14px rgba(80,255,0,.6),3px 3px 0 #000}
+#combo{font-size:24px;color:#ffe066;min-height:26px;text-shadow:2px 2px 0 #000}
+#wepbox{position:absolute;right:16px;bottom:30px;text-align:right;text-shadow:2px 2px 0 #000}
+#wepname{font-size:20px;color:#ffd1d6}
+#ammo{font-size:34px;line-height:1;color:#fff}
+#ammo.out{color:#9fe8ff}
+#presents{font-size:22px;color:#9fc1ff}
+#minimap{position:absolute;left:16px;bottom:30px;width:150px;height:150px;border-radius:50%;border:2px solid #000;box-shadow:0 0 0 2px #2a5a14,0 0 18px rgba(120,255,40,.25);background:#000}
+#xpbar{position:absolute;left:0;right:0;bottom:0;height:12px;background:#07140a;border-top:2px solid #000}
+#xpbar>i{position:absolute;inset:0;transform-origin:0 50%;background:linear-gradient(#e7ff9a,#59d400)}
+#xpbar>span{position:absolute;left:8px;bottom:12px;font-size:18px;color:#d8ff9a;text-shadow:2px 2px 0 #000}
+#bossbar{position:absolute;left:50%;top:94px;transform:translateX(-50%);width:min(620px,86vw);text-align:center;font-family:'Creepster','Impact',cursive;font-size:26px;color:#ff5168;text-shadow:2px 2px 0 #000}
+#bossbar .bar{height:16px}
+#bossbar .bar>i{background:linear-gradient(#9dff54,#2f9e00 60%,#155400)}
+#announce{position:absolute;left:0;right:0;top:30%;text-align:center;pointer-events:none;padding:0 16px}
+#announce .big{font-family:'Creepster','Impact',cursive;font-size:clamp(44px,9vw,104px);line-height:1;color:var(--red);text-shadow:4px 4px 0 #000,0 0 30px rgba(255,0,40,.6)}
+#announce .mid{font-family:'Rubik Glitch','Impact',sans-serif;font-size:clamp(26px,4.5vw,50px);line-height:1.05;color:#fff;text-shadow:3px 3px 0 #000}
+#announce .sm{font-size:clamp(20px,2.6vw,28px);color:var(--tox);text-shadow:2px 2px 0 #000;margin-top:8px}
+#announce.show{animation:ann .5s steps(6)}
+@keyframes ann{0%{transform:translateX(-12px) skewX(20deg);filter:hue-rotate(90deg);opacity:0}40%{transform:translateX(10px);opacity:1}60%{transform:translateX(-4px) skewX(-8deg)}100%{transform:none}}
+#pun{position:absolute;right:16px;top:150px;text-align:right;font-family:'Creepster','Impact',cursive;font-size:clamp(26px,3.6vw,42px);color:#ffe066;text-shadow:3px 3px 0 #000,0 0 18px rgba(255,200,0,.5);max-width:60vw}
+#pun.show{animation:pun 1.6s ease-out forwards}
+@keyframes pun{0%{transform:scale(2.2) rotate(-8deg);opacity:0}12%{transform:scale(1) rotate(-3deg);opacity:1}80%{opacity:1}100%{opacity:0;transform:translateY(-20px) rotate(-3deg)}}
+#toast{position:absolute;left:50%;bottom:110px;transform:translateX(-50%);font-size:24px;color:#fff;text-shadow:2px 2px 0 #000;white-space:nowrap}
+.mk{position:absolute;left:0;top:0;width:0;height:0;border-left:12px solid transparent;border-right:12px solid transparent;border-bottom:22px solid var(--red);filter:drop-shadow(0 0 6px #f00);margin:-11px 0 0 -12px}
+.mk.gold{border-bottom-color:#ffd23a;filter:drop-shadow(0 0 6px #fc0)}
+#cross{position:fixed;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;pointer-events:none;z-index:6;border:2px solid #ff3b52;border-radius:50%;box-shadow:0 0 8px #ff1f3a,inset 0 0 6px #ff1f3a}
+#cross::before,#cross::after{content:"";position:absolute;background:#fff;box-shadow:0 0 4px #ff1f3a}
+#cross::before{left:15px;top:-8px;width:2px;height:46px}
+#cross::after{top:15px;left:-8px;height:2px;width:46px}
+
+/* overlays */
+.ov{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;z-index:10;background:radial-gradient(ellipse at center,rgba(30,0,8,.6),rgba(0,0,0,.9));overflow:auto}
+.panel{width:100%;max-width:720px;text-align:center;margin:auto}
+.ov h2{font-family:'Creepster','Impact',cursive;font-weight:400;font-size:clamp(48px,9vw,96px);line-height:1;margin:0 0 6px;color:var(--red);text-shadow:4px 4px 0 #000,0 0 30px rgba(255,0,40,.5)}
+.ov h3{font-family:'Rubik Glitch','Impact',sans-serif;font-weight:400;font-size:clamp(28px,5vw,48px);line-height:1.05;margin:0 0 10px;color:#fff;text-shadow:3px 3px 0 #000}
+.ov p{font-size:22px;color:#d9e3ef;margin:8px auto 16px;max-width:60ch;text-shadow:2px 2px 0 #000}
+.btns{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin:18px 0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:16px 0}
+.stats div{background:rgba(0,0,0,.55);border:2px solid #2b1418;padding:8px}
+.stats b{display:block;font-size:40px;font-weight:400;color:var(--tox);line-height:1}
+.stats span{font-size:18px;color:var(--dim)}
+
+#title{background:linear-gradient(180deg,rgba(0,0,0,.15),rgba(0,0,0,.25) 40%,rgba(10,0,4,.78));align-items:stretch;padding:max(18px,env(safe-area-inset-top)) 18px 18px}
+#title .panel{display:flex;flex-direction:column;justify-content:center;max-width:860px}
+#term{position:absolute;left:18px;top:14px;font-size:18px;line-height:1.15;color:#8cff2e;text-shadow:0 0 6px rgba(120,255,40,.7);white-space:pre;max-width:46vw;overflow:hidden;opacity:.9}
+#term .r{color:#ff4d63;text-shadow:0 0 6px rgba(255,40,60,.8)}
+h1.glitch{position:relative;font-family:'Rubik Glitch','Impact',sans-serif;font-weight:400;font-size:clamp(34px,11.5vw,168px);line-height:.95;margin:0;color:#f4fff0;text-shadow:4px 0 #ff1f3a,-4px 0 #6cff00,0 0 40px rgba(120,255,40,.35);animation:tg 3s steps(1) infinite}
+h1.glitch::before,h1.glitch::after{content:attr(data-t);position:absolute;inset:0;pointer-events:none}
+h1.glitch::before{color:#ff1f3a;clip-path:inset(18% 0 62% 0);transform:translateX(-8px);animation:ts 2.3s steps(1) infinite;text-shadow:none}
+h1.glitch::after{color:#7dff2e;clip-path:inset(64% 0 12% 0);transform:translateX(8px);animation:ts 1.7s steps(1) infinite reverse;text-shadow:none}
+@keyframes tg{0%,88%,100%{transform:none}90%{transform:skewX(12deg) translateX(6px)}94%{transform:skewX(-6deg) translateX(-4px)}}
+@keyframes ts{0%{clip-path:inset(18% 0 62% 0);transform:translateX(-8px)}25%{clip-path:inset(70% 0 4% 0);transform:translateX(10px)}50%{clip-path:inset(40% 0 44% 0);transform:translateX(-5px)}75%{clip-path:inset(4% 0 86% 0);transform:translateX(6px)}}
+.sub{font-family:'Creepster','Impact',cursive;font-size:clamp(30px,5.4vw,62px);line-height:1;color:var(--red);text-shadow:3px 3px 0 #000,0 0 22px rgba(255,0,40,.55);margin:2px 0 10px}
+.story{font-size:22px!important}
+#lvlsel{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:2px 0 12px}
+#lvlsel button{font-size:20px;min-height:44px;padding:8px 14px}
+.keys{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;font-size:19px;color:var(--dim);text-shadow:2px 2px 0 #000}
+.keys b{color:#fff;font-weight:400;background:#1b1b22;border:1px solid #3a3a48;padding:0 6px}
+#best{margin-top:10px;font-size:20px;color:#ffe066;text-shadow:2px 2px 0 #000}
+#bootmsg{font-size:22px;color:var(--tox);margin:8px 0}
+.tkeys{display:none;font-size:20px;color:var(--dim);text-shadow:2px 2px 0 #000}
+body.touch .keys{display:none}
+body.touch .tkeys{display:block}
+
+#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-top:14px}
+.card{display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center;min-height:170px;padding:16px 12px;background:linear-gradient(#1d0a0e,#0a0405);border:2px solid #ff5168;box-shadow:5px 5px 0 #000,0 0 22px rgba(255,30,60,.35);font-size:20px}
+.card:hover,.card:focus-visible{background:linear-gradient(#3a0d16,#140507);transform:translateY(-3px)}
+.card .k{font-size:16px;color:var(--dim)}
+.card .n{font-family:'Creepster','Impact',cursive;font-size:30px;color:var(--tox);text-shadow:2px 2px 0 #000;line-height:1}
+.card .d{font-size:20px;color:#fff;line-height:1.1}
+.card .pp{color:#ffd23a;letter-spacing:2px}
+
+/* touch */
+#touch{position:fixed;inset:0;z-index:4;touch-action:none}
+.stick{position:absolute;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.06);pointer-events:none}
+.stick>i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:rgba(255,60,80,.55);box-shadow:0 0 12px rgba(255,40,60,.6)}
+#tbtns{position:absolute;right:16px;bottom:200px;display:flex;flex-direction:column;gap:12px}
+#tbtns button{width:84px;height:84px;padding:0;border-radius:50%;font-size:20px;opacity:.85}
+#tpause{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);font-size:18px;min-height:44px;padding:6px 16px;opacity:.75}
+#err{position:fixed;left:8px;bottom:8px;right:8px;z-index:50;color:#ff8;background:#300;padding:8px;font-size:16px;white-space:pre-wrap}
+
+@media (max-width:760px){
+  #objbox{top:auto;bottom:96px;width:min(420px,70vw)}
+  #minimap{width:96px;height:96px;bottom:24px;left:10px}
+  #wepbox{bottom:22px;right:10px}
+  #ammo{font-size:28px}
+  #pun{top:120px}
+  #term{display:none}
+  #bossbar{top:80px}
+  #hpbox{width:46vw}
+  #perkline{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  h1.glitch,h1.glitch::before,h1.glitch::after,#announce.show,#pun.show,#hpbox.low .bar{animation:none}
+}
+</style>
+</head>
+<body>
+<canvas id="game" aria-label="Game view"></canvas>
+
+<div id="hud" class="hide">
+  <div id="hpbox"><div class="lbl">ELF VITALS</div><div class="bar"><i id="hpfill"></i><span id="hptxt">100 / 100</span></div><div id="dash"><i id="dashfill"></i></div><div id="perkline"></div></div>
+  <div id="objbox"><div id="lvlname">LEVEL 1/3 · SILENT NIGHT</div><div id="objtxt">Kill 220 Grinches</div><div class="bar"><i id="objfill"></i></div></div>
+  <div id="killbox"><div class="lbl">GRINCHES SLAIN</div><div id="kills">0</div><div id="combo"></div></div>
+  <div id="bossbar" class="hide"><div>MUTANT GRINCH</div><div class="bar"><i id="bossfill"></i></div></div>
+  <canvas id="minimap" width="150" height="150"></canvas>
+  <div id="wepbox"><div id="wepname">CANDY CANE SMG</div><div id="ammo">400</div><div id="presents">PRESENTS ×3</div></div>
+  <div id="xpbar"><i id="xpfill"></i><span id="xplvl">ELF LV 1</span></div>
+  <div id="announce"></div>
+  <div id="pun"></div>
+  <div id="toast"></div>
+  <div id="marks"></div>
+</div>
+<div id="cross" class="hide"></div>
+
+<div id="touch" class="hide">
+  <div class="stick hide" id="stL"><i></i></div>
+  <div class="stick hide" id="stR"><i></i></div>
+  <div id="tbtns"><button id="tBomb" type="button">GIFT</button><button id="tDash" type="button" class="alt">DASH</button></div>
+  <button id="tpause" type="button" class="alt">PAUSE</button>
+</div>
+
+<div id="title" class="ov">
+  <div id="term"></div>
+  <div class="panel">
+    <h1 class="glitch" data-t="GRINCH.exe">GRINCH.exe</h1>
+    <div class="sub">The Grinchpocalypse</div>
+    <p class="story">A failed experiment in Santa's workshop has created an exponentially multiplying army of Grinches. You are the last surviving elf. Grab the candy cane machine gun and save Christmas.</p>
+    <div id="bootmsg">BOOTING NORTHPOLE_OS…</div>
+    <div class="btns"><button id="bStart" type="button" disabled>START</button><button id="bCont" type="button" class="alt hide">CONTINUE</button></div>
+    <div id="lvlsel"></div>
+    <div class="keys"><span><b>WASD</b> move</span><span><b>MOUSE</b> aim</span><span><b>HOLD CLICK</b> shoot</span><span><b>RIGHT CLICK</b> / <b>SPACE</b> throw present</span><span><b>SHIFT</b> dash</span><span><b>P</b> pause</span><span><b>M</b> mute</span></div>
+    <div class="tkeys">Left thumb moves. Right thumb aims and fires. GIFT throws an explosive present, DASH dodges.</div>
+    <div id="best"></div>
+  </div>
+</div>
+
+<div id="perk" class="ov hide"><div class="panel"><h3>ELF LEVEL UP</h3><p id="perksub">Pick an upgrade. Keys 1, 2, 3 also work.</p><div id="cards"></div></div></div>
+
+<div id="pause" class="ov hide"><div class="panel"><h2>Paused</h2><p id="pperks"></p><div class="btns"><button id="bResume" type="button">RESUME</button><button id="bMute" type="button" class="alt">SOUND: ON</button><button id="bQuit" type="button" class="alt">MAIN MENU</button></div><div class="keys"><span><b>WASD</b> move</span><span><b>MOUSE</b> aim</span><span><b>HOLD CLICK</b> shoot</span><span><b>RIGHT CLICK</b> / <b>SPACE</b> present</span><span><b>SHIFT</b> dash</span></div></div></div>
+
+<div id="inter" class="ov hide"><div class="panel"><h3 id="iTitle">LEVEL CLEAR</h3><div class="stats" id="iStats"></div><h2 id="iNext">Santa's Laboratory</h2><p id="iBrief"></p><div class="btns"><button id="bNext" type="button">CONTINUE</button></div></div></div>
+
+<div id="over" class="ov hide"><div class="panel"><h2>You died</h2><h3>Christmas is cancelled</h3><div class="stats" id="oStats"></div><div class="btns"><button id="bRetry" type="button">RETRY LEVEL</button><button id="bMenu" type="button" class="alt">MAIN MENU</button></div></div></div>
+
+<div id="win" class="ov hide"><div class="panel"><h3>MUTANT GRINCH DELETED</h3><h2>Christmas is saved</h2><p>The cloning machines are scrap, the mutant is green paste, and the last elf is still standing. Santa owes you a very large cookie.</p><div class="stats" id="wStats"></div><div class="btns"><button id="bAgain" type="button">PLAY AGAIN</button><button id="bWinMenu" type="button" class="alt">MAIN MENU</button></div></div></div>
+
+<div id="err" class="hide"></div>
+
+<script>
+window.addEventListener('error', e => { const b = document.getElementById('err'); if (b) { b.classList.remove('hide'); b.textContent = 'Error: ' + (e.message || e) + (e.lineno ? ' (line ' + e.lineno + ')' : ''); } });
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

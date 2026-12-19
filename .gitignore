@@ -1,0 +1,4 @@
+.claude/
+.DS_Store
+# old look-preview page (built for the previous renderer)
+preview.html
