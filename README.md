@@ -3,11 +3,13 @@
 A failed experiment in Santa's workshop has created an exponentially multiplying army of Grinches.
 You are the last surviving elf. Grab the candy cane machine gun and save Christmas.
 
-A 3D horde shooter that runs in the browser, with realistic winter-night graphics.
+A third-person 3D horde shooter that runs in the browser. The camera sits over the elf's shoulder at Grinch height, with realistic winter-night graphics and a synthesized orchestral score.
 
 ## Play
 
-Open `index.html` in a modern desktop browser (Chrome, Edge, Firefox or Safari).
+Play it online at https://vladasanadev.github.io/Grinchpocalypse/
+
+Or open `index.html` in a modern desktop browser (Chrome, Edge, Firefox or Safari).
 You can also serve the folder locally:
 
 ```bash
@@ -20,13 +22,17 @@ Then open http://localhost:8000.
 
 | Key | Action |
 | --- | --- |
-| WASD | Move |
-| Mouse | Aim |
+| Click the game | Capture the mouse for mouse-look |
+| Mouse | Look and aim (crosshair in the centre) |
+| WASD | Move, relative to where you look |
 | Hold left click | Shoot |
 | Right click / Space | Throw an explosive present |
 | Shift | Dash |
-| P | Pause |
+| Esc / P | Pause (and release the mouse) |
 | M | Mute |
+
+If the browser doesn't allow mouse capture, the crosshair follows the cursor; hold it near the screen edge to turn.
+On touch screens the left thumb moves and the right thumb turns, aims and fires.
 
 ## Levels
 
@@ -52,4 +58,5 @@ To force FAST, open `index.html#q=lite`.
 
 - [Three.js](https://threejs.org/) r128, loaded from cdnjs
 - Plain JavaScript with no build step: `index.html` and `game.js`
-- Music: an original arrangement on the public-domain *Carol of the Bells* melody, synthesized with the Web Audio API
+- Music: an original orchestral arrangement on the public-domain *Carol of the Bells* (Shchedryk) ostinato, synthesized live with the Web Audio API: spiccato strings, low strings, horns and brass, a choir, bells, taiko, timpani and cymbals in a generated concert-hall reverb. It builds from the title theme to combat, an intense layer when the horde grows, and a boss layer, and turns to a major key when you win.
+- Ambience and effects: wind, gusts, fire crackle, a lab's electrical hum, distant growls, snow footsteps, and positional sound panned by where things are around you.
